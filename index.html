@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Impulse Circuit is a 60 Hz hookshot action-platformer. Grapple, throw, and ignite Impulse Surge across a luminous circuit world."
+    />
+    <meta name="theme-color" content="#05060a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Impulse Circuit" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta property="og:title" content="Impulse Circuit" />
+    <meta
+      property="og:description"
+      content="A polished 60 Hz hookshot action-platformer. Fill the Impulse meter, then surge."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Impulse Circuit</title>
+  </head>
+  <body>
+    <div id="app">
+      <svg class="ic-geometry" viewBox="0 0 800 480" aria-hidden="true">
+        <g fill="none" stroke="#14f1d9" stroke-width="1.1" opacity="0.45">
+          <circle cx="400" cy="240" r="36"/>
+          <circle cx="400" cy="168" r="36"/>
+          <circle cx="400" cy="312" r="36"/>
+          <circle cx="338" cy="204" r="36"/>
+          <circle cx="462" cy="204" r="36"/>
+          <circle cx="338" cy="276" r="36"/>
+          <circle cx="462" cy="276" r="36"/>
+          <path d="M400 132 L462 168 L462 240 L400 276 L338 240 L338 168 Z"/>
+          <path d="M338 168 L462 240 M462 168 L338 240 M400 132 L400 312"/>
+        </g>
+        <g fill="none" stroke="#ff2bd6" stroke-width="1" opacity="0.35">
+          <polygon points="120,80 160,150 80,150"/>
+          <polygon points="680,340 740,300 740,380 680,420 620,380 620,300"/>
+        </g>
+      </svg>
+      <div id="stage-viewport">
+        <canvas id="game-canvas" width="400" height="240" aria-label="Impulse Circuit game viewport"></canvas>
+      </div>
+      <div id="ui-layer"></div>
+      <div id="touch-layer" class="touch-hidden" aria-hidden="true"></div>
+      <div id="toast-layer" aria-live="polite"></div>
+      <div id="debug-drawer" class="hidden"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
