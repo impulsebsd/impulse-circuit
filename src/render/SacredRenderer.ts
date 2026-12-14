@@ -103,21 +103,6 @@ function makeSolid(name: string, verts: readonly V3[]): SolidDef {
   return { name, verts, edges: linkEdges(verts) };
 }
 
-const TETRA = makeSolid('tetra', [
-  [1, 1, 1],
-  [1, -1, -1],
-  [-1, 1, -1],
-  [-1, -1, 1],
-]);
-const CUBE = makeSolid('cube', cubeVerts());
-const OCTA = makeSolid('octa', [
-  [1, 0, 0],
-  [-1, 0, 0],
-  [0, 1, 0],
-  [0, -1, 0],
-  [0, 0, 1],
-  [0, 0, -1],
-]);
 const ICOSA = makeSolid('icosa', icosaVerts());
 const DODECA = makeSolid('dodeca', dodecaVerts());
 function lerp(a: number, b: number, t: number): number {
@@ -257,52 +242,6 @@ function drawMetatron(
   ctx.restore();
 }
 
-function drawHexLattice(
-  ctx: CanvasRenderingContext2D,
-  camX: number,
-  camY: number,
-  tick: number,
-): void {
-  if (presentationLite) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(20, 241, 217, 0.14)';
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    for (let y = 16; y < VIEW_H; y += 36) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(VIEW_W, y);
-    }
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-  const size = 26;
-  const w = size * 1.5;
-  const h = size * Math.sqrt(3);
-  const ox = -((camX * 0.18) % w);
-  const oy = -((camY * 0.12) % h);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(20, 241, 217, 0.16)';
-  ctx.lineWidth = 0.45;
-  ctx.setLineDash([3, 8]);
-  ctx.lineDashOffset = -tick * 0.45;
-  ctx.beginPath();
-  for (let row = -1; row < VIEW_H / h + 2; row++) {
-    for (let col = -1; col < VIEW_W / w + 2; col++) {
-      const cx = ox + col * w + (row % 2 === 0 ? 0 : w * 0.5);
-      const cy = oy + row * h;
-      for (let i = 0; i < 6; i++) {
-        const a0 = (Math.PI / 3) * i;
-        const a1 = (Math.PI / 3) * (i + 1);
-        ctx.moveTo(cx + Math.cos(a0) * size * 0.5, cy + Math.sin(a0) * size * 0.5);
-        ctx.lineTo(cx + Math.cos(a1) * size * 0.5, cy + Math.sin(a1) * size * 0.5);
-      }
-    }
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
 function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -321,12 +260,7 @@ function roundRect(
   ctx.closePath();
 }
 
-function drawBackdrop(
-  ctx: CanvasRenderingContext2D,
-  camX: number,
-  camY: number,
-  tick: number,
-): void {
+function drawBackdrop(ctx: CanvasRenderingContext2D, tick: number): void {
   ctx.fillStyle = INK;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
@@ -346,90 +280,14 @@ function drawBackdrop(
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  drawHexLattice(ctx, camX, camY, tick);
-  drawMetatron(ctx, 210 - camX * 0.03, 108 - camY * 0.02, 78, tick * 0.0012, tick * 0.35, 0.1);
-  drawMetatron(ctx, 200 - camX * 0.08, 118 - camY * 0.05, 42, tick * 0.0025, tick * 0.7, 0.2);
-  for (let i = 0; i < 5; i++) {
-    const towerX = ((i * 96 - camX * 0.22) % (VIEW_W + 80)) - 40;
-    ctx.strokeStyle = 'rgba(20, 241, 217, 0.16)';
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(towerX, 40);
-    ctx.lineTo(towerX, 170);
-    ctx.moveTo(towerX - 8, 70);
-    ctx.lineTo(towerX + 8, 70);
-    ctx.moveTo(towerX - 6, 110);
-    ctx.lineTo(towerX + 6, 110);
-    ctx.stroke();
-  }
-  drawSolid(
-    ctx,
-    DODECA,
-    64 - camX * 0.08,
-    48 - camY * 0.05,
-    16,
-    tick * 0.01,
-    'rgba(20, 241, 217, 0.55)',
-    MAG,
-    true,
-    false,
-  );
-  drawSolid(
-    ctx,
-    ICOSA,
-    340 - camX * 0.1,
-    64 - camY * 0.06,
-    18,
-    -tick * 0.012,
-    'rgba(255, 43, 214, 0.45)',
-    TEAL,
-    true,
-    false,
-  );
-  drawSolid(
-    ctx,
-    OCTA,
-    250 - camX * 0.28,
-    150 - camY * 0.18,
-    11,
-    tick * 0.02,
-    'rgba(20, 241, 217, 0.4)',
-    MAG,
-    true,
-    false,
-  );
-  drawSolid(
-    ctx,
-    TETRA,
-    120 - camX * 0.34,
-    90 - camY * 0.22,
-    9,
-    -tick * 0.025,
-    'rgba(255, 43, 214, 0.35)',
-    TEAL,
-    false,
-    false,
-  );
-
+  // Quiet horizon so the board stays readable. Signature geometry lives on the title and during Surge.
   ctx.save();
-  ctx.strokeStyle = 'rgba(20, 241, 217, 0.35)';
+  ctx.strokeStyle = 'rgba(20, 241, 217, 0.12)';
   ctx.lineWidth = 0.6;
-  ctx.setLineDash([6, 10]);
-  ctx.lineDashOffset = -tick * 0.8;
   ctx.beginPath();
-  ctx.moveTo(0, 188);
-  ctx.lineTo(VIEW_W, 188);
-  ctx.moveTo(0, 196);
-  ctx.lineTo(VIEW_W, 196);
+  ctx.moveTo(0, 176);
+  ctx.lineTo(VIEW_W, 176);
   ctx.stroke();
-  ctx.setLineDash([]);
-  for (let x = ((-camX * 0.2) % 28) - 28; x < VIEW_W; x += 28) {
-    ctx.fillStyle = (Math.floor(x + tick) & 32) !== 0 ? TEAL : MAG;
-    ctx.globalAlpha = 0.7;
-    ctx.beginPath();
-    ctx.arc(x, 192, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-  }
   ctx.restore();
 }
 
@@ -437,68 +295,6 @@ function tileHash(c: number, r: number): number {
   let h = Math.imul(c, 374761393) ^ Math.imul(r, 668265263);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return h >>> 0;
-}
-
-function drawTileInlay(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  hash: number,
-): void {
-  const motif = hash % 8;
-  const ox = ((hash >>> 3) % 5) - 2;
-  const oy = ((hash >>> 6) % 5) - 2;
-  ctx.save();
-  ctx.translate(x + 8 + ox * 0.6, y + 8 + oy * 0.6);
-  ctx.strokeStyle = hash % 3 === 0 ? 'rgba(255, 43, 214, 0.55)' : 'rgba(20, 241, 217, 0.62)';
-  ctx.fillStyle = ctx.strokeStyle;
-  ctx.lineWidth = 0.55;
-  ctx.beginPath();
-  if (motif === 0) {
-    ctx.arc(0, 0, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (motif === 1) {
-    ctx.moveTo(-4, 3);
-    ctx.lineTo(4, -3);
-    ctx.moveTo(1, -3);
-    ctx.lineTo(4, -3);
-    ctx.lineTo(4, 0);
-  } else if (motif === 2) {
-    ctx.arc(-1.6, 0, 2.2, 0, Math.PI * 2);
-    ctx.moveTo(1.6, 0);
-    ctx.arc(1.6, 0, 2.2, 0, Math.PI * 2);
-  } else if (motif === 3) {
-    ctx.moveTo(-4, -1);
-    ctx.lineTo(-4, -4);
-    ctx.lineTo(-1, -4);
-    ctx.moveTo(4, 1);
-    ctx.lineTo(4, 4);
-    ctx.lineTo(1, 4);
-  } else if (motif === 4) {
-    ctx.arc(-2.4, 1.2, 0.7, 0, Math.PI * 2);
-    ctx.moveTo(2.2, -1.4);
-    ctx.arc(2.2, -1.4, 0.7, 0, Math.PI * 2);
-  } else if (motif === 5) {
-    ctx.moveTo(0, -3.2);
-    ctx.lineTo(2.6, 1.6);
-    ctx.lineTo(-2.6, 1.6);
-    ctx.closePath();
-  } else if (motif === 6) {
-    ctx.moveTo(-4, -1.2);
-    ctx.lineTo(4, -1.2);
-    ctx.moveTo(-4, 1.4);
-    ctx.lineTo(3, 1.4);
-  } else {
-    ctx.moveTo(0, -3);
-    ctx.lineTo(2.6, -1.5);
-    ctx.lineTo(2.6, 1.5);
-    ctx.lineTo(0, 3);
-    ctx.lineTo(-2.6, 1.5);
-    ctx.lineTo(-2.6, -1.5);
-    ctx.closePath();
-  }
-  ctx.stroke();
-  ctx.restore();
 }
 
 function drawTiles(ctx: CanvasRenderingContext2D, state: SimState, camX: number, camY: number, tick: number): void {
@@ -629,8 +425,6 @@ function drawTiles(ctx: CanvasRenderingContext2D, state: SimState, camX: number,
         ctx.beginPath();
         ctx.arc(x + 8, y + 10, 5, Math.PI, 0);
         ctx.stroke();
-      } else if (tile !== TileType.SPIKE && hash % 5 !== 0) {
-        drawTileInlay(ctx, x, y, hash);
       }
     }
   }
@@ -1159,9 +953,22 @@ function drawProps(ctx: CanvasRenderingContext2D, state: SimState, camX: number,
       ctx.lineTo(x + prop.w * 0.5 - 7, y + prop.h);
       ctx.stroke();
     } else if (prop.kind === 'hub_terminal') {
-      drawMetatron(ctx, x + prop.w * 0.5, y + prop.h * 0.45, 7, state.tick * 0.01, state.tick * 0.5, 0.9);
+      ctx.strokeStyle = TEAL;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(x + prop.w * 0.5, y + prop.h * 0.45, 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = MAG;
+      ctx.beginPath();
+      ctx.arc(x + prop.w * 0.5, y + prop.h * 0.45, 1.6, 0, Math.PI * 2);
+      ctx.fill();
     } else {
-      drawSolid(ctx, CUBE, x + prop.w * 0.5, y + prop.h * 0.5, prop.w * 0.45, 0.6, TEAL, MAG, false, false);
+      ctx.fillStyle = 'rgba(8, 16, 20, 0.92)';
+      ctx.strokeStyle = GLASS_EDGE;
+      ctx.lineWidth = 0.8;
+      roundRect(ctx, x + 1, y + 1, prop.w - 2, prop.h - 2, 2);
+      ctx.fill();
+      ctx.stroke();
     }
   }
 }
@@ -1200,49 +1007,6 @@ function drawParticles(ctx: CanvasRenderingContext2D, pool: ParticlePool, camX: 
     }
     ctx.restore();
   }
-}
-
-function drawForeground(
-  ctx: CanvasRenderingContext2D,
-  camX: number,
-  camY: number,
-  tick: number,
-): void {
-  ctx.save();
-  ctx.globalAlpha = 0.34;
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 6; i++) {
-    const span = VIEW_W + 50;
-    let x = (i * 78 - camX * 0.72) % span;
-    if (x < 0) x += span;
-    x -= 20;
-    const len = 16 + (i % 4) * 8 + Math.sin(tick * 0.05 + i) * 3;
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(20, 241, 217, 0.8)' : 'rgba(255, 43, 214, 0.7)';
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(x, -2);
-    ctx.quadraticCurveTo(x + 8, len * 0.45, x - 3, len);
-    ctx.stroke();
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.beginPath();
-    ctx.arc(x - 3, len, 1.35, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 0.5;
-  for (let i = 0; i < 12; i++) {
-    const spanX = VIEW_W + 24;
-    let x = (i * 47 - camX * 1.25 + tick * 0.2) % spanX;
-    if (x < 0) x += spanX;
-    x -= 8;
-    const spanY = VIEW_H - 20;
-    let y = (i * 29 + camY * 0.55) % spanY;
-    if (y < 0) y += spanY;
-    y += 8;
-    ctx.fillStyle = i % 2 === 0 ? TEAL : MAG;
-    const size = i % 3 === 0 ? 2 : 1.1;
-    ctx.fillRect(x, y, size, size);
-  }
-  ctx.restore();
 }
 
 function glassPanel(
@@ -1491,7 +1255,7 @@ export class SacredRenderer implements GameRenderer {
     this.iris *= 0.9;
     if (this.bossIntro > 0) this.bossIntro -= 1;
 
-    drawBackdrop(ctx, camX, camY, state.tick);
+    drawBackdrop(ctx, state.tick);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, VIEW_W, VIEW_H);
@@ -1511,12 +1275,10 @@ export class SacredRenderer implements GameRenderer {
     drawHook(ctx, state, tipX, tipY, camX, camY, px, py);
     drawProjectiles(ctx, prev, state, alpha, camX, camY);
     drawParticles(ctx, this.particles, camX, camY);
-    drawForeground(ctx, camX, camY, state.tick);
     ctx.restore();
 
     if (state.screen === 'title' || state.screen === 'file_select') {
-      drawMetatron(ctx, 200, 118, 86, state.tick * 0.004, state.tick * 0.8, 0.72);
-      drawSolid(ctx, CUBE, 200, 118, 28, state.tick * 0.008, TEAL, MAG, true, true);
+      drawMetatron(ctx, 200, 118, 72, state.tick * 0.003, state.tick * 0.45, 0.28);
     }
 
     if (state.boss && state.boss.desperationBannerTicks > 0) {
