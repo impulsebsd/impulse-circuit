@@ -28,6 +28,7 @@ export interface HudRenderContext {
   readonly activePalette: Palette6;
   readonly activeModality: InputModality;
   readonly fps?: number;
+  readonly showDevHud?: boolean;
   readonly bossIntroTitle?: string;
 }
 
@@ -194,7 +195,7 @@ export class HudRenderer {
     }
 
     this.drawPlayerVitals(target, state, activePalette);
-    this.drawEconomyAndLoadout(target, state, activePalette, activeModality, fps);
+    this.drawEconomyAndLoadout(target, state, activePalette, activeModality, fps, ctx.showDevHud === true);
 
     if (
       settings.showSpeedrunTimer ||
@@ -343,6 +344,7 @@ export class HudRenderer {
     activePalette: Palette6,
     activeModality: InputModality,
     fps?: number,
+    showDevHud = false,
   ): void {
     const loadoutIdx = state.progression.activeLoadoutIndex + 1;
     const bits = state.progression.bits;
@@ -354,29 +356,29 @@ export class HudRenderer {
     // Top-right compact status block: Bits, Rescues, Loadout [1/3], Input Glyph Badge
     const rightX = W - 6;
 
-    // Row 1: Dynamic Modality Glyph Badge
-    const modalityLabel =
-      activeModality === 'gamepad'
-        ? 'PAD A/X/RT'
-        : activeModality === 'touch'
-          ? 'TOUCH'
-          : 'KB Z/X/C';
-    const fpsStr = fps !== undefined && fps > 0 ? ` ${Math.round(fps)}F` : '';
-    const badgeText = `${modalityLabel}${fpsStr}`;
-    const badgeW = measurePixelText(badgeText) + 8;
-    const badgeX = rightX - badgeW;
+    if (showDevHud) {
+      const modalityLabel =
+        activeModality === 'gamepad'
+          ? 'PAD A/X/RT'
+          : activeModality === 'touch'
+            ? 'TOUCH'
+            : 'KB Z/X/C';
+      const fpsStr = fps !== undefined && fps > 0 ? ` ${Math.round(fps)}F` : '';
+      const badgeText = `${modalityLabel}${fpsStr}`;
+      const badgeW = measurePixelText(badgeText) + 8;
+      const badgeX = rightX - badgeW;
 
-    target.fillRect(badgeX, 6, badgeW, 11, '#090d18', 0.82);
-    const modColor =
-      activeModality === 'gamepad'
-        ? '#4dffb5'
-        : activeModality === 'touch'
-          ? '#ffd166'
-          : '#5ce1ff';
-    this.drawBorder(target, badgeX, 6, badgeW, 11, modColor);
-    drawPixelText(target, badgeText, badgeX + 4, 8, modColor, 1, '#090c14');
+      target.fillRect(badgeX, 6, badgeW, 11, '#090d18', 0.82);
+      const modColor =
+        activeModality === 'gamepad'
+          ? '#4dffb5'
+          : activeModality === 'touch'
+            ? '#ffd166'
+            : '#5ce1ff';
+      this.drawBorder(target, badgeX, 6, badgeW, 11, modColor);
+      drawPixelText(target, badgeText, badgeX + 4, 8, modColor, 1, '#090c14');
+    }
 
-    // Row 2: Bits + Rescues + Loadout [1/3]
     const loadoutText = `[${loadoutIdx}/3]`;
     const rescueText = state.stageId === 'hub' ? `R:${rescues}` : `R:${rescues}/8`;
     const bitsText = `B:${bits}`;
