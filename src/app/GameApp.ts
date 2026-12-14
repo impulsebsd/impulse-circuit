@@ -573,6 +573,7 @@ export class GameApp {
 
   private coachTutorial(): void {
     if (this.state.stageId !== 'tutorial' || this.state.screen !== 'playing') return;
+    if (this.input.getModality() === 'touch') return;
     const cues: ReadonlyArray<readonly [number, string]> = [
       [40, 'ARROWS MOVE · Z JUMP · SHIFT SPRINT'],
       [160, 'X ATTACKS · C FIRES THE HOOKSHOT'],

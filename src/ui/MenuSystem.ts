@@ -582,7 +582,11 @@ export class MenuSystem {
 
         <div class="kc-status-footer">
           <span class="kc-pill kc-pill-${snap.modality}">${modPill}</span>
-          <span class="kc-hint">ARROWS Z/X/C/SPACE &nbsp;·&nbsp; F IMPULSE &nbsp;·&nbsp; PAD R3 &nbsp;·&nbsp; F9 DEV</span>
+          ${
+            snap.modality === 'touch' || snap.touchVisible
+              ? ''
+              : `<span class="kc-hint">ARROWS Z/X/C/SPACE &nbsp;·&nbsp; F IMPULSE &nbsp;·&nbsp; PAD R3 &nbsp;·&nbsp; F9 DEV</span>`
+          }
         </div>
       </div>
     `;
