@@ -634,6 +634,17 @@ export class GameApp {
     this.prevSnapshot = captureRenderSnapshot(this.state);
   }
 
+  private devHudEnabled(): boolean {
+    if (this.debugDrawer.isOpen()) return true;
+    if (typeof window === 'undefined') return false;
+    try {
+      if (new URLSearchParams(window.location.search).get('dev') === '1') return true;
+      return window.localStorage.getItem('impulse_circuit_dev') === '1';
+    } catch {
+      return false;
+    }
+  }
+
   private toggleFullscreen(): void {
     if (typeof document === 'undefined') return;
     try {
@@ -806,6 +817,7 @@ export class GameApp {
         },
         this.input.getModality(),
         this.measuredFps,
+        this.devHudEnabled(),
       );
 
       this.menus.sync({

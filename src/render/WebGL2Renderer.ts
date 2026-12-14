@@ -579,6 +579,7 @@ export class WebGL2Renderer implements GameRenderer {
     stageMeta?: StageRenderMeta,
     activeModality: InputModality = 'keyboard',
     fps?: number,
+    showDevHud = false,
   ): void {
     if (this.fallback) {
       this.fallback.render(
@@ -591,6 +592,7 @@ export class WebGL2Renderer implements GameRenderer {
         stageMeta,
         activeModality,
         fps,
+        showDevHud,
       );
       return;
     }
@@ -715,6 +717,7 @@ export class WebGL2Renderer implements GameRenderer {
       activePalette,
       activeModality,
       fps,
+      showDevHud,
       bossIntroTitle: stageMeta?.bossTitle,
     });
 

@@ -1029,6 +1029,7 @@ function drawHud(
   state: SimState,
   modality: InputModality,
   fps: number | undefined,
+  showDevHud: boolean,
 ): void {
   if (state.screen === 'title' || state.screen === 'file_select') return;
   const player = state.player;
@@ -1038,9 +1039,13 @@ function drawHud(
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
 
-  const badge = modality === 'gamepad' ? 'PAD' : modality === 'touch' ? 'TOUCH' : 'KEYS';
-  const fpsLabel = fps && fps > 0 ? ` ${Math.round(fps)}` : '';
-  const info = `${badge}${fpsLabel}  B ${state.progression.bits}`;
+  const bitsLabel = `B ${state.progression.bits}`;
+  const devLabel = showDevHud
+    ? `${modality === 'gamepad' ? 'PAD' : modality === 'touch' ? 'TOUCH' : 'KEYS'}${
+        fps && fps > 0 ? ` ${Math.round(fps)}` : ''
+      }  `
+    : '';
+  const info = `${devLabel}${bitsLabel}`;
   const infoW = Math.ceil(ctx.measureText(info).width) + 16;
   const infoX = VIEW_W - safe - infoW;
   const vitalsW = Math.min(150, infoX - safe - 8);
@@ -1230,6 +1235,7 @@ export class SacredRenderer implements GameRenderer {
     _stageMeta?: StageRenderMeta,
     activeModality: InputModality = 'keyboard',
     fps?: number,
+    showDevHud = false,
   ): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -1291,7 +1297,7 @@ export class SacredRenderer implements GameRenderer {
 
     drawVignette(ctx, settings.renderBloom, state.player.impulseTimer > 0);
     drawIntroFade(ctx, this.iris);
-    drawHud(ctx, state, activeModality, fps);
+    drawHud(ctx, state, activeModality, fps, showDevHud);
 
     if (this.bossIntro > 0) {
       ctx.save();

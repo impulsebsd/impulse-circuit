@@ -64,6 +64,7 @@ export interface GameRenderer {
     stageMeta?: StageRenderMeta,
     activeModality?: InputModality,
     fps?: number,
+    showDevHud?: boolean,
   ): void;
   spawnEventParticles(event: SimEvent): void;
   setCustomSpriteOverride(key: string, img: HTMLImageElement | null): void;
@@ -2062,6 +2063,7 @@ export class Canvas2DFallback implements GameRenderer {
     stageMeta?: StageRenderMeta,
     activeModality: InputModality = 'keyboard',
     fps?: number,
+    showDevHud = false,
   ): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -2145,6 +2147,7 @@ export class Canvas2DFallback implements GameRenderer {
       activePalette,
       activeModality,
       fps,
+      showDevHud,
       bossIntroTitle: stageMeta?.bossTitle,
     });
   }
